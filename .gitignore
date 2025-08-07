@@ -1,0 +1,10 @@
+/.hardlink_cache.json
+/bin
+/hardlink_fix_plan.txt
+/obj
+/test_A
+/test_B
+/test_B_copy
+/test_B_hierarchy
+/unique_files_report.txt
+/_ReSharper.Caches
