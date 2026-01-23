@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Référence des commandes - HardlinkAnalyzer</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span>HardlinkAnalyzer</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="guide.html">Guide</a></li>
+                <li><a href="api.html" class="active">Commandes</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="doc-layout">
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <h4>Commandes</h4>
+                    <ul>
+                        <li><a href="#analyze">analyze</a></li>
+                        <li><a href="#analyze-fast">analyze-fast</a></li>
+                        <li><a href="#unique">unique</a></li>
+                        <li><a href="#copy-unique">copy-unique</a></li>
+                        <li><a href="#apply">apply</a></li>
+                        <li><a href="#verify">verify</a></li>
+                        <li><a href="#cache-stats">cache-stats</a></li>
+                        <li><a href="#clean">clean</a></li>
+                    </ul>
+                    <h4>Options</h4>
+                    <ul>
+                        <li><a href="#options-filtrage">Filtrage</a></li>
+                        <li><a href="#options-execution">Execution</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main>
+                <h1>Reference des commandes</h1>
+
+                <section id="analyze" class="doc-section">
+                    <h2>analyze</h2>
+                    <p>Analyse deux repertoires et identifie les fichiers qui peuvent etre lies par hard links.</p>
+
+                    <div class="command-card">
+                        <h3>Syntaxe</h3>
+                        <div class="command-syntax">
+                            dotnet run -- analyze &lt;repertoire_A&gt; &lt;repertoire_B&gt; [options]
+                        </div>
+                    </div>
+
+                    <h3>Arguments</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Argument</th>
+                                    <th>Description</th>
+                                    <th>Requis</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code class="code-inline">repertoire_A</code></td>
+                                    <td>Chemin vers le premier repertoire (source)</td>
+                                    <td>Oui</td>
+                                </tr>
+                                <tr>
+                                    <td><code class="code-inline">repertoire_B</code></td>
+                                    <td>Chemin vers le second repertoire (destination)</td>
+                                    <td>Oui</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>Exemple</h3>
+                    <div class="code-block">
+                        <code># Analyser deux repertoires de backup
+dotnet run -- analyze "/mnt/backup1" "/mnt/backup2"
+
+# Avec exclusions
+dotnet run -- analyze "/data/A" "/data/B" --exclude ".log,.tmp"</code>
+                    </div>
+
+                    <h3>Sortie</h3>
+                    <p>Genere le fichier <code class="code-inline">hardlink_fix_plan.txt</code> avec le format :</p>
+                    <div class="code-block">
+                        <code>/chemin/vers/B/fichier1.txt /chemin/vers/A/fichier1.txt
+/chemin/vers/B/sous-dossier/fichier2.txt /chemin/vers/A/sous-dossier/fichier2.txt</code>
+                    </div>
+                </section>
+
+                <section id="analyze-fast" class="doc-section">
+                    <h2>analyze-fast</h2>
+                    <p>Version optimisee de l'analyse pour les gros fichiers avec cache persistant.</p>
+
+                    <div class="command-card">
+                        <h3>Syntaxe</h3>
+                        <div class="command-syntax">
+                            dotnet run -- analyze-fast &lt;repertoire_A&gt; &lt;repertoire_B&gt; [options]
+                        </div>
+                    </div>
+
+                    <h3>Particularites</h3>
+                    <ul>
+                        <li><strong>Hash partiel</strong> : Pour les fichiers >100 MB, calcule d'abord un hash sur debut + milieu + fin</li>
+                        <li><strong>Cache persistant</strong> : Stocke les hashes dans <code class="code-inline">.hardlink_cache.json</code></li>
+                        <li><strong>Invalidation automatique</strong> : Le cache est invalide si la date ou taille du fichier change</li>
+                        <li><strong>Progression detaillee</strong> : Affiche le nombre de fichiers traites et la taille</li>
+                    </ul>
+
+                    <h3>Exemple</h3>
+                    <div class="code-block">
+                        <code># Analyse rapide de gros repertoires
+dotnet run -- analyze-fast "/media/videos" "/backup/videos"
+
+# Sortie typique :
+# [1/1000] Traitement: video.mkv (4.5 GB)
+# [Hash partiel] video.mkv: a1b2c3d4...
+# [Correspondance!] Calcul du hash complet...
+# [500/1000] Progression: 50% complete</code>
+                    </div>
+                </section>
+
+                <section id="unique" class="doc-section">
+                    <h2>unique <span class="badge badge-new">Nouveau</span></h2>
+                    <p>Detecte les fichiers presents uniquement dans l'un des deux repertoires.</p>
+
+                    <div class="command-card">
+                        <h3>Syntaxe</h3>
+                        <div class="command-syntax">
+                            dotnet run -- unique &lt;repertoire_A&gt; &lt;repertoire_B&gt;
+                        </div>
+                    </div>
+
+                    <h3>Exemple</h3>
+                    <div class="code-block">
+                        <code># Identifier les fichiers uniques
+dotnet run -- unique "/photos/2023" "/photos/backup"
+
+# Genere unique_files_report.txt avec :
+# === Fichiers uniques dans A ===
+# /photos/2023/vacances/IMG_001.jpg (5.2 MB)
+# /photos/2023/vacances/IMG_002.jpg (4.8 MB)
+#
+# === Fichiers uniques dans B ===
+# /photos/backup/anciens/photo.jpg (2.1 MB)</code>
+                    </div>
+
+                    <h3>Sortie</h3>
+                    <p>Genere le fichier <code class="code-inline">unique_files_report.txt</code> contenant :</p>
+                    <ul>
+                        <li>Liste des fichiers uniques dans A</li>
+                        <li>Liste des fichiers uniques dans B</li>
+                        <li>Taille de chaque fichier</li>
+                        <li>Statistiques globales</li>
+                    </ul>
+                </section>
+
+                <section id="copy-unique" class="doc-section">
+                    <h2>copy-unique <span class="badge badge-new">Nouveau</span></h2>
+                    <p>Cree des hard links pour les fichiers uniques de A vers B avec conservation de l'arborescence.</p>
+
+                    <div class="command-card">
+                        <h3>Syntaxe</h3>
+                        <div class="command-syntax">
+                            dotnet run -- copy-unique &lt;repertoire_A&gt; &lt;repertoire_B&gt; [--dry-run] [--yes]
+                        </div>
+                    </div>
+
+                    <h3>Options</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Option</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code class="code-inline">--dry-run</code></td>
+                                    <td>Simulation : affiche les operations sans les executer</td>
+                                </tr>
+                                <tr>
+                                    <td><code class="code-inline">--yes</code></td>
+                                    <td>Confirmation automatique : execute sans demander confirmation</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>Exemples</h3>
+                    <div class="code-block">
+                        <code># 1. Simulation (recommandee)
+dotnet run -- copy-unique "/data/A" "/data/B" --dry-run
+# Affiche ce qui serait fait sans modifier les fichiers
+
+# 2. Execution interactive
+dotnet run -- copy-unique "/data/A" "/data/B"
+# Affiche le plan et demande confirmation (o/n)
+
+# 3. Execution automatique (pour scripts)
+dotnet run -- copy-unique "/data/A" "/data/B" --yes
+# Execute sans confirmation</code>
+                    </div>
+
+                    <h3>Comportement</h3>
+                    <ul>
+                        <li>Cree les repertoires manquants dans B</li>
+                        <li>Preserve la structure complete de l'arborescence</li>
+                        <li>Detecte et signale les conflits potentiels</li>
+                        <li>Utilise des hard links (0 espace disque supplementaire)</li>
+                    </ul>
+                </section>
+
+                <section id="apply" class="doc-section">
+                    <h2>apply</h2>
+                    <p>Applique le plan de correction genere par <code class="code-inline">analyze</code>.</p>
+
+                    <div class="command-card">
+                        <h3>Syntaxe</h3>
+                        <div class="command-syntax">
+                            dotnet run -- apply
+                        </div>
+                    </div>
+
+                    <h3>Prerequis</h3>
+                    <ul>
+                        <li>Le fichier <code class="code-inline">hardlink_fix_plan.txt</code> doit exister</li>
+                        <li>Acces en ecriture aux repertoires cibles</li>
+                        <li>Les fichiers source et destination doivent etre sur le meme systeme de fichiers</li>
+                    </ul>
+
+                    <h3>Exemple</h3>
+                    <div class="code-block">
+                        <code># Appliquer le plan
+dotnet run -- apply
+
+# Sortie typique :
+# Application du plan de correction...
+# [1/50] Creation hard link: /B/fichier1.txt -> /A/fichier1.txt [OK]
+# [2/50] Creation hard link: /B/fichier2.txt -> /A/fichier2.txt [OK]
+# ...
+# Termine: 50 hard links crees, 0 erreurs</code>
+                    </div>
+                </section>
+
+                <section id="verify" class="doc-section">
+                    <h2>verify</h2>
+                    <p>Verifie si deux fichiers sont lies par hard link.</p>
+
+                    <div class="command-card">
+                        <h3>Syntaxe</h3>
+                        <div class="command-syntax">
+                            dotnet run -- verify &lt;fichier1&gt; &lt;fichier2&gt;
+                        </div>
+                    </div>
+
+                    <h3>Exemple</h3>
+                    <div class="code-block">
+                        <code># Verifier deux fichiers
+dotnet run -- verify "/data/A/document.pdf" "/data/B/document.pdf"
+
+# Sorties possibles :
+# Les fichiers sont lies par hard link (meme inode: 12345678)
+# ou
+# Les fichiers ne sont PAS lies par hard link (inodes differents: 12345 vs 67890)</code>
+                    </div>
+                </section>
+
+                <section id="cache-stats" class="doc-section">
+                    <h2>cache-stats</h2>
+                    <p>Affiche les statistiques du cache de hashes.</p>
+
+                    <div class="command-card">
+                        <h3>Syntaxe</h3>
+                        <div class="command-syntax">
+                            dotnet run -- cache-stats
+                        </div>
+                    </div>
+
+                    <h3>Exemple</h3>
+                    <div class="code-block">
+                        <code>dotnet run -- cache-stats
+
+# Sortie :
+# === Statistiques du cache ===
+# Fichier: .hardlink_cache.json
+# Entrees: 1,234
+# Taille: 256 KB
+# Derniere modification: 2024-01-15 14:30:00</code>
+                    </div>
+                </section>
+
+                <section id="clean" class="doc-section">
+                    <h2>clean</h2>
+                    <p>Supprime les fichiers generes (cache, plans, rapports).</p>
+
+                    <div class="command-card">
+                        <h3>Syntaxe</h3>
+                        <div class="command-syntax">
+                            dotnet run -- clean
+                        </div>
+                    </div>
+
+                    <h3>Fichiers supprimes</h3>
+                    <ul>
+                        <li><code class="code-inline">.hardlink_cache.json</code> - Cache des hashes</li>
+                        <li><code class="code-inline">hardlink_fix_plan.txt</code> - Plan de correction</li>
+                        <li><code class="code-inline">unique_files_report.txt</code> - Rapport des fichiers uniques</li>
+                    </ul>
+                </section>
+
+                <section id="options-filtrage" class="doc-section">
+                    <h2>Options de filtrage</h2>
+
+                    <h3>--exclude</h3>
+                    <p>Exclut des extensions specifiques de l'analyse.</p>
+                    <div class="code-block">
+                        <code># Exclure les fichiers log et temporaires
+dotnet run -- analyze "/A" "/B" --exclude ".log,.tmp,.bak"
+
+# Exclure les fichiers de build
+dotnet run -- analyze "/A" "/B" --exclude ".dll,.exe,.pdb"</code>
+                    </div>
+
+                    <h3>--exclude-media</h3>
+                    <p>Exclut automatiquement les fichiers multimedia courants.</p>
+                    <div class="code-block">
+                        <code># Ignorer videos, musiques, images
+dotnet run -- analyze "/A" "/B" --exclude-media
+
+# Extensions exclues: .mp4, .mkv, .avi, .mov, .mp3, .flac, .wav, etc.</code>
+                    </div>
+
+                    <h3>--exclude-dev</h3>
+                    <p>Exclut les dossiers et fichiers de developpement.</p>
+                    <div class="code-block">
+                        <code># Ignorer .git, node_modules, bin, obj, etc.
+dotnet run -- analyze "/A" "/B" --exclude-dev</code>
+                    </div>
+                </section>
+
+                <section id="options-execution" class="doc-section">
+                    <h2>Options d'execution</h2>
+
+                    <h3>--dry-run</h3>
+                    <p>Simule l'operation sans modifier les fichiers.</p>
+                    <div class="code-block">
+                        <code># Voir ce qui serait fait
+dotnet run -- copy-unique "/A" "/B" --dry-run</code>
+                    </div>
+
+                    <h3>--yes</h3>
+                    <p>Confirme automatiquement toutes les operations.</p>
+                    <div class="code-block">
+                        <code># Execution sans confirmation (pour scripts)
+dotnet run -- copy-unique "/A" "/B" --yes</code>
+                    </div>
+
+                    <h3>--verbose</h3>
+                    <p>Affiche des informations detaillees pendant l'execution.</p>
+                    <div class="code-block">
+                        <code># Mode verbeux
+dotnet run -- analyze "/A" "/B" --verbose</code>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>HardlinkAnalyzer - .NET 10 Cross-Platform Application</p>
+        <p>Documentation generee pour Azure Static Web Apps</p>
+    </footer>
+</body>
+</html>
