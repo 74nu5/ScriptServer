@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HardlinkAnalyzer - Analyseur de Hard Links Cross-Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span>HardlinkAnalyzer</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Accueil</a></li>
+                <li><a href="guide.html">Guide</a></li>
+                <li><a href="api.html">Commandes</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>HardlinkAnalyzer</h1>
+        <p>Une application console .NET 10 cross-platform pour analyser et optimiser l'espace disque avec des hard links intelligents.</p>
+        <div class="hero-buttons">
+            <a href="guide.html" class="btn btn-primary">Commencer</a>
+            <a href="api.html" class="btn btn-secondary">Documentation</a>
+        </div>
+    </section>
+
+    <div class="container">
+        <section class="features">
+            <h2>Fonctionnalites principales</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">&#128269;</div>
+                    <h3>Analyse intelligente</h3>
+                    <p>Compare deux repertoires et identifie les fichiers identiques grace au calcul de checksums SHA256.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#128279;</div>
+                    <h3>Hard Links automatiques</h3>
+                    <p>Cree automatiquement des hard links pour economiser l'espace disque sans duplication de donnees.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#9889;</div>
+                    <h3>Performance optimisee</h3>
+                    <p>Mode rapide avec hash partiel pour les gros fichiers (>100MB) et cache persistant des hashes.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#127760;</div>
+                    <h3>Cross-platform</h3>
+                    <p>Fonctionne sur Windows, Linux et macOS avec support natif des APIs systeme.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#128196;</div>
+                    <h3>Fichiers uniques <span class="badge badge-new">Nouveau</span></h3>
+                    <p>Detecte et lie les fichiers presents uniquement dans un repertoire avec conservation de l'arborescence.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">&#128736;</div>
+                    <h3>Mode simulation</h3>
+                    <p>Testez vos operations avec --dry-run avant de les executer reellement.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="doc-section">
+            <h2>Demarrage rapide</h2>
+            <h3>Installation</h3>
+            <p>Prerequis : .NET 10.0 ou superieur</p>
+            <div class="code-block">
+                <code># Cloner le repository
+git clone https://github.com/votre-repo/HardlinkAnalyzer.git
+cd HardlinkAnalyzer
+
+# Compiler
+dotnet build
+
+# Executer
+dotnet run -- analyze "/chemin/vers/A" "/chemin/vers/B"</code>
+            </div>
+
+            <h3>Exemple d'utilisation</h3>
+            <div class="code-block">
+                <code># 1. Analyser deux repertoires
+dotnet run -- analyze "/data/backup1" "/data/backup2"
+
+# 2. Appliquer le plan de correction
+dotnet run -- apply
+
+# 3. Verifier les hard links crees
+dotnet run -- verify "/data/backup1/fichier.txt" "/data/backup2/fichier.txt"</code>
+            </div>
+        </section>
+
+        <section class="doc-section">
+            <h2>Avantages des Hard Links</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Hard Links</th>
+                            <th>Copie traditionnelle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Espace disque</td>
+                            <td>0 octet supplementaire</td>
+                            <td>Double l'espace utilise</td>
+                        </tr>
+                        <tr>
+                            <td>Synchronisation</td>
+                            <td>Automatique et instantanee</td>
+                            <td>Manuelle ou par script</td>
+                        </tr>
+                        <tr>
+                            <td>Performance</td>
+                            <td>Creation quasi-instantanee</td>
+                            <td>Limitee par I/O disque</td>
+                        </tr>
+                        <tr>
+                            <td>Coherence</td>
+                            <td>Garantie (meme inode)</td>
+                            <td>Risque de desynchronisation</td>
+                        </tr>
+                        <tr>
+                            <td>Maintenance</td>
+                            <td>Une seule version</td>
+                            <td>Multiples copies a maintenir</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="doc-section">
+            <h2>Architecture</h2>
+            <p>L'application est organisee en modules specialises :</p>
+            <ul>
+                <li><strong>src/Core/</strong> - Logique d'analyse principale</li>
+                <li><strong>src/Services/</strong> - Services utilitaires et correcteur de liens</li>
+                <li><strong>src/Cache/</strong> - Systeme de cache persistant des hashes</li>
+                <li><strong>src/Config/</strong> - Configuration des performances</li>
+            </ul>
+            <div class="code-block">
+                <code>HardlinkAnalyzer/
++-- src/
+|   +-- Core/
+|   |   +-- HardlinkAnalyzer.cs
+|   |   +-- OptimizedHardlinkAnalyzer.cs
+|   |   +-- UniqueFilesAnalyzer.cs
+|   +-- Services/
+|   |   +-- HardlinkCorrector.cs
+|   |   +-- FileHelper.cs
+|   |   +-- FileFilter.cs
+|   +-- Cache/
+|   |   +-- FileHashCache.cs
+|   |   +-- OptimizedFileHashCache.cs
+|   +-- Config/
+|   |   +-- PerformanceConfig.cs
+|   +-- Program.cs
++-- docs/
++-- static/</code>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>HardlinkAnalyzer - .NET 10 Cross-Platform Application</p>
+        <p>Documentation generee pour Azure Static Web Apps</p>
+    </footer>
+</body>
+</html>

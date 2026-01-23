@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide d'utilisation - HardlinkAnalyzer</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span>HardlinkAnalyzer</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="guide.html" class="active">Guide</a></li>
+                <li><a href="api.html">Commandes</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="doc-layout">
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <h4>Guide</h4>
+                    <ul>
+                        <li><a href="#installation">Installation</a></li>
+                        <li><a href="#workflow">Workflow complet</a></li>
+                        <li><a href="#analyse">Analyse de repertoires</a></li>
+                        <li><a href="#unique">Fichiers uniques</a></li>
+                        <li><a href="#performance">Optimisation</a></li>
+                        <li><a href="#filtrage">Filtrage de fichiers</a></li>
+                        <li><a href="#verification">Verification</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main>
+                <h1>Guide d'utilisation</h1>
+
+                <section id="installation" class="doc-section">
+                    <h2>Installation</h2>
+                    <h3>Prerequis</h3>
+                    <ul>
+                        <li>.NET 10.0 SDK ou superieur</li>
+                        <li>Acces en lecture/ecriture aux repertoires a analyser</li>
+                        <li>Les repertoires doivent etre sur le meme systeme de fichiers pour les hard links</li>
+                    </ul>
+
+                    <h3>Compilation</h3>
+                    <div class="code-block">
+                        <code># Cloner le projet
+git clone https://github.com/votre-repo/HardlinkAnalyzer.git
+cd HardlinkAnalyzer
+
+# Compiler en mode Release
+dotnet build -c Release
+
+# Ou executer directement
+dotnet run -- [commande] [arguments]</code>
+                    </div>
+
+                    <h3>Publication</h3>
+                    <div class="code-block">
+                        <code># Publier un executable autonome pour Linux
+dotnet publish -c Release -r linux-x64 --self-contained
+
+# Publier pour Windows
+dotnet publish -c Release -r win-x64 --self-contained
+
+# Publier pour macOS
+dotnet publish -c Release -r osx-x64 --self-contained</code>
+                    </div>
+                </section>
+
+                <section id="workflow" class="doc-section">
+                    <h2>Workflow complet</h2>
+                    <p>Voici le workflow typique pour utiliser HardlinkAnalyzer :</p>
+
+                    <h3>Etape 1 : Analyser les repertoires</h3>
+                    <div class="code-block">
+                        <code># Analyse standard
+dotnet run -- analyze "/chemin/vers/A" "/chemin/vers/B"
+
+# Ou analyse optimisee pour gros fichiers
+dotnet run -- analyze-fast "/chemin/vers/A" "/chemin/vers/B"</code>
+                    </div>
+                    <p>Cette commande genere un fichier <code class="code-inline">hardlink_fix_plan.txt</code> contenant les operations a effectuer.</p>
+
+                    <h3>Etape 2 : Verifier le plan</h3>
+                    <p>Examinez le fichier genere pour valider les operations :</p>
+                    <div class="code-block">
+                        <code># Afficher le plan
+cat hardlink_fix_plan.txt
+
+# Format de chaque ligne :
+# [chemin_source] [chemin_destination]</code>
+                    </div>
+
+                    <h3>Etape 3 : Appliquer les corrections</h3>
+                    <div class="code-block">
+                        <code># Appliquer le plan de hard links
+dotnet run -- apply</code>
+                    </div>
+
+                    <h3>Etape 4 : Verifier les resultats</h3>
+                    <div class="code-block">
+                        <code># Verifier qu'un hard link a ete cree
+dotnet run -- verify "/chemin/vers/A/fichier.txt" "/chemin/vers/B/fichier.txt"</code>
+                    </div>
+                </section>
+
+                <section id="analyse" class="doc-section">
+                    <h2>Analyse de repertoires</h2>
+
+                    <h3>Analyse standard</h3>
+                    <p>L'analyse standard parcourt tous les fichiers et calcule leur hash SHA256 complet :</p>
+                    <div class="code-block">
+                        <code>dotnet run -- analyze "/data/original" "/data/backup"</code>
+                    </div>
+
+                    <h3>Analyse optimisee (fast)</h3>
+                    <p>Pour les gros fichiers (>100 MB), le mode rapide effectue d'abord un hash partiel :</p>
+                    <div class="code-block">
+                        <code>dotnet run -- analyze-fast "/data/original" "/data/backup"</code>
+                    </div>
+                    <p><strong>Avantages du mode fast :</strong></p>
+                    <ul>
+                        <li>Hash partiel (debut + milieu + fin) pour pre-filtrage</li>
+                        <li>Hash complet uniquement si le hash partiel correspond</li>
+                        <li>Cache persistant des hashes calcules</li>
+                        <li>Progression detaillee en temps reel</li>
+                    </ul>
+
+                    <h3>Fichiers generes</h3>
+                    <ul>
+                        <li><code class="code-inline">hardlink_fix_plan.txt</code> - Plan des hard links a creer</li>
+                        <li><code class="code-inline">.hardlink_cache.json</code> - Cache des hashes (mode fast)</li>
+                    </ul>
+                </section>
+
+                <section id="unique" class="doc-section">
+                    <h2>Fichiers uniques <span class="badge badge-new">Nouveau</span></h2>
+
+                    <h3>Detection des fichiers uniques</h3>
+                    <p>Identifiez les fichiers presents uniquement dans A ou B :</p>
+                    <div class="code-block">
+                        <code># Generer un rapport des fichiers uniques
+dotnet run -- unique "/data/A" "/data/B"
+
+# Resultat dans unique_files_report.txt</code>
+                    </div>
+
+                    <h3>Creation de hard links pour fichiers uniques</h3>
+                    <p>Creez des hard links des fichiers uniques de A vers B :</p>
+                    <div class="code-block">
+                        <code># 1. Simulation (recommandee en premier)
+dotnet run -- copy-unique "/data/A" "/data/B" --dry-run
+
+# 2. Execution avec confirmation
+dotnet run -- copy-unique "/data/A" "/data/B"
+
+# 3. Execution automatique (sans confirmation)
+dotnet run -- copy-unique "/data/A" "/data/B" --yes</code>
+                    </div>
+
+                    <h3>Conservation de l'arborescence</h3>
+                    <p>La commande preserve la structure des dossiers :</p>
+                    <div class="code-block">
+                        <code># Structure source
+A/
+  +-- sous-dossier/
+  |   +-- fichier_unique.txt
+  +-- autre/
+      +-- document.pdf
+
+# Apres copy-unique, dans B :
+B/
+  +-- sous-dossier/
+  |   +-- fichier_unique.txt  (hard link vers A)
+  +-- autre/
+      +-- document.pdf        (hard link vers A)</code>
+                    </div>
+                </section>
+
+                <section id="performance" class="doc-section">
+                    <h2>Optimisation des performances</h2>
+
+                    <h3>Cache des hashes</h3>
+                    <p>Le cache persistant evite de recalculer les hashes :</p>
+                    <div class="code-block">
+                        <code># Afficher les statistiques du cache
+dotnet run -- cache-stats
+
+# Nettoyer le cache
+dotnet run -- clean</code>
+                    </div>
+
+                    <h3>Parallelisme intelligent</h3>
+                    <p>L'application ajuste automatiquement le parallelisme :</p>
+                    <ul>
+                        <li><strong>Petits fichiers</strong> : Traitement parallele sur tous les coeurs</li>
+                        <li><strong>Gros fichiers</strong> : Traitement sequentiel pour eviter la saturation I/O</li>
+                    </ul>
+
+                    <h3>Recommandations</h3>
+                    <ul>
+                        <li>Utilisez <code class="code-inline">analyze-fast</code> pour les repertoires avec de gros fichiers</li>
+                        <li>Le cache est invalide automatiquement si un fichier est modifie</li>
+                        <li>Nettoyez le cache periodiquement pour les analyses ponctuelles</li>
+                    </ul>
+                </section>
+
+                <section id="filtrage" class="doc-section">
+                    <h2>Filtrage de fichiers</h2>
+
+                    <h3>Exclusions predefinies</h3>
+                    <p>Certaines extensions et dossiers sont exclus par defaut :</p>
+
+                    <h4>Dossiers de developpement</h4>
+                    <ul>
+                        <li><code class="code-inline">.git</code>, <code class="code-inline">node_modules</code>, <code class="code-inline">.vs</code></li>
+                        <li><code class="code-inline">bin</code>, <code class="code-inline">obj</code>, <code class="code-inline">__pycache__</code></li>
+                    </ul>
+
+                    <h4>Fichiers media (optionnel)</h4>
+                    <ul>
+                        <li><code class="code-inline">.mp4</code>, <code class="code-inline">.mkv</code>, <code class="code-inline">.avi</code></li>
+                        <li><code class="code-inline">.mp3</code>, <code class="code-inline">.flac</code>, <code class="code-inline">.wav</code></li>
+                    </ul>
+
+                    <h3>Filtrage personnalise</h3>
+                    <div class="code-block">
+                        <code># Exclure des extensions specifiques
+dotnet run -- analyze "/A" "/B" --exclude ".log,.tmp,.bak"
+
+# Exclure les fichiers media
+dotnet run -- analyze "/A" "/B" --exclude-media</code>
+                    </div>
+                </section>
+
+                <section id="verification" class="doc-section">
+                    <h2>Verification des hard links</h2>
+
+                    <h3>Verifier deux fichiers</h3>
+                    <div class="code-block">
+                        <code>dotnet run -- verify "/chemin/fichier1.txt" "/chemin/fichier2.txt"
+
+# Sortie possible :
+# Les fichiers sont lies par hard link (meme inode: 12345678)
+# ou
+# Les fichiers ne sont PAS lies par hard link</code>
+                    </div>
+
+                    <h3>Fonctionnement</h3>
+                    <p>La verification compare les inodes des fichiers :</p>
+                    <ul>
+                        <li><strong>Linux/Unix</strong> : Utilise l'appel systeme <code class="code-inline">stat()</code></li>
+                        <li><strong>Windows</strong> : Utilise les APIs Windows pour obtenir l'identifiant de fichier</li>
+                    </ul>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>HardlinkAnalyzer - .NET 10 Cross-Platform Application</p>
+        <p>Documentation generee pour Azure Static Web Apps</p>
+    </footer>
+</body>
+</html>
